@@ -1,0 +1,669 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "FastAPI server boots and GET /api/health returns ok:true",
+    "steps": [
+      "start uvicorn",
+      "curl /api/health"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "GET /api/markets returns stocks, crypto, forex, futures, bonds, cfd",
+    "steps": [
+      "curl /api/markets",
+      "assert >=6 markets"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "GET /api/fields returns >=140 typed, grouped fields",
+    "steps": [
+      "curl /api/fields",
+      "assert length>=140",
+      "assert each has id,label,group,type"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "GET /api/presets returns >=20 preset scans",
+    "steps": [
+      "curl /api/presets",
+      "assert length>=20"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "POST /api/screen with a market-cap filter returns real rows with ticker+selected columns",
+    "steps": [
+      "POST screen body",
+      "assert count>0",
+      "assert rows[0].ticker"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "POST /api/screen honors match=any (OR) vs match=all (AND)",
+    "steps": [
+      "screen with 2 filters all",
+      "screen any",
+      "assert counts differ appropriately"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Filters support full operator set (>,<,between,crosses,isin,above_pct,like)",
+    "steps": [
+      "screen with between op",
+      "screen with isin op",
+      "assert no error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "analytics",
+    "description": "Computed column via safe AST expr evaluates correctly e.g. (high-low)/close*100",
+    "steps": [
+      "screen with computed range_pct",
+      "assert column present",
+      "hand-verify one row"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "analytics",
+    "description": "Expression engine rejects unsafe input (no __, no eval, no attribute access)",
+    "steps": [
+      "POST computed expr with __import__",
+      "assert 400 / rejected"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "analytics",
+    "description": "Stat column zscore(field) computed across result set, mean approx 0",
+    "steps": [
+      "screen with stats zscore change",
+      "assert mean(zscore)~0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "analytics",
+    "description": "Stat column pctrank(field) yields 0..100",
+    "steps": [
+      "screen with pctrank",
+      "assert min>=0 max<=100"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "analytics",
+    "description": "Composite factor_score: weighted z-score blend, direction-aware, ranks correctly",
+    "steps": [
+      "screen with factor weights",
+      "assert factor_score present",
+      "assert sort matches score"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "analytics",
+    "description": "Factor presets (Momentum/Value/Quality/Growth/LowVol) available and apply weights",
+    "steps": [
+      "GET factor presets",
+      "apply Momentum",
+      "assert score computed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Backend has in-memory TTL cache; identical query within TTL served from cache",
+    "steps": [
+      "screen twice",
+      "assert second meta.cached true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Backend gracefully handles upstream errors with JSON error, not 500 stacktrace",
+    "steps": [
+      "screen invalid field",
+      "assert structured error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "frontend",
+    "description": "Static frontend served at / and loads synthwave shell without console errors",
+    "steps": [
+      "GET /",
+      "load in browser",
+      "assert no console errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "frontend",
+    "description": "Synthwave theme applied: dark bg #0a0a0c, neon accents, JetBrains Mono in tables, glassmorphism panels",
+    "steps": [
+      "screenshot",
+      "assert computed styles match palette"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "frontend",
+    "description": "Data table renders real screener rows with monospace aligned numeric columns",
+    "steps": [
+      "run default screen",
+      "assert tbody rows>0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "frontend",
+    "description": "Visual filter builder: add a field, pick operator, enter value, run, table updates",
+    "steps": [
+      "add filter row",
+      "select field+op+value",
+      "click run",
+      "assert rows change"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "frontend",
+    "description": "Filter builder supports AND/OR (match) toggle and multiple filter rows",
+    "steps": [
+      "add 2 filters",
+      "toggle any/all",
+      "assert query body match field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "frontend",
+    "description": "Market switcher changes market and reruns screen with market-appropriate fields",
+    "steps": [
+      "switch to crypto",
+      "assert rows are crypto",
+      "assert fields adapt"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "frontend",
+    "description": "Column picker: add/remove columns reflected in table header and body",
+    "steps": [
+      "open column picker",
+      "toggle a column",
+      "assert header changes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "frontend",
+    "description": "Column picker can add a computed column via formula input",
+    "steps": [
+      "add computed col expr",
+      "run",
+      "assert column appears with values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "frontend",
+    "description": "Column picker can add stat columns zscore/pctrank for a chosen field",
+    "steps": [
+      "add zscore stat col",
+      "assert values populate"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "frontend",
+    "description": "Multi-key sort: click columns to build sort priority, badges show order 1/2/3",
+    "steps": [
+      "click col A then shift-click col B",
+      "assert sort badges",
+      "assert row order"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "frontend",
+    "description": "Single-click column header sorts asc/desc/none cycling",
+    "steps": [
+      "click header thrice",
+      "assert order cycles"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "frontend",
+    "description": "Client-side per-column quick filter narrows rows instantly without server round-trip",
+    "steps": [
+      "type in column filter",
+      "assert visible rows reduce",
+      "assert no network call"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "frontend",
+    "description": "Numeric range slider/min-max client filter on a column works",
+    "steps": [
+      "set min on a numeric col",
+      "assert rows filtered"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "analytics",
+    "description": "Summary-stat footer shows count/mean/median/min/max/stdev/sum per numeric column and recomputes on filter",
+    "steps": [
+      "assert footer present",
+      "apply client filter",
+      "assert stats update"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "frontend",
+    "description": "Conditional formatting: heatmap gradient per column (green high, pink low) toggleable",
+    "steps": [
+      "enable heatmap on a col",
+      "assert cell bg gradient"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "frontend",
+    "description": "Change/PnL columns colored green positive, pink negative",
+    "steps": [
+      "assert change col coloring matches sign"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "frontend",
+    "description": "Preset scan library: clicking a preset loads its filters+columns and runs",
+    "steps": [
+      "click 'Unusual Volume' preset",
+      "assert filters applied",
+      "assert rows"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "frontend",
+    "description": "At least 20 presets are clickable and each returns rows or an empty-state cleanly",
+    "steps": [
+      "iterate presets",
+      "assert no crash"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "frontend",
+    "description": "Saved screens: save current screen config to localStorage and reload it",
+    "steps": [
+      "save screen",
+      "reload page",
+      "load saved",
+      "assert config restored"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "frontend",
+    "description": "Watchlist: star a ticker, persists in localStorage, watchlist view filters to starred",
+    "steps": [
+      "star a row",
+      "open watchlist",
+      "assert starred shown"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "frontend",
+    "description": "CSV export downloads current (filtered, sorted, computed) table as .csv",
+    "steps": [
+      "click export",
+      "assert csv downloaded with headers+rows"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "frontend",
+    "description": "Row detail drawer opens on row click showing expanded fields for that symbol",
+    "steps": [
+      "click row",
+      "assert drawer with symbol detail"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "frontend",
+    "description": "Sparkline mini-chart renders per row (or in drawer) from price-history field",
+    "steps": [
+      "assert sparkline svg present"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "frontend",
+    "description": "Auto-refresh toggle re-runs the active screen on an interval",
+    "steps": [
+      "enable auto-refresh",
+      "assert refetch occurs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "frontend",
+    "description": "Command palette (Ctrl/Cmd-K) opens and can jump to presets/markets/actions",
+    "steps": [
+      "press ctrl-k",
+      "assert palette",
+      "select action"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "frontend",
+    "description": "Keyboard nav: arrow keys move row selection, enter opens detail",
+    "steps": [
+      "press down arrow",
+      "assert selection moves"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "frontend",
+    "description": "Result count + query timing + market shown in a status/header bar",
+    "steps": [
+      "assert header shows count and ms"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "frontend",
+    "description": "Loading + empty + error states all render in-theme (neon spinner, empty card, error toast)",
+    "steps": [
+      "trigger each state",
+      "assert in-theme rendering"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "style",
+    "description": "No em dashes anywhere in UI copy, comments, or docs",
+    "steps": [
+      "grep for em dash char",
+      "assert none"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "style",
+    "description": "Layout is dense terminal-style, panels use glassmorphism + neon borders, interactives glow on hover",
+    "steps": [
+      "visual review",
+      "assert glass + glow present"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "README documents setup (pip install, run) and embeds a fresh screenshot",
+    "steps": [
+      "assert README has run steps",
+      "assert screenshot embedded"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "SIGNALS preset group renders as its own section (golden cross, EMA ribbon, etc)",
+    "steps": [
+      "open preset panel",
+      "assert SIGNALS header",
+      "assert >=8 signal presets"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "analytics",
+    "description": "Stacked EMA Fibonacci ribbon preset (close>EMA8>EMA21>EMA34>EMA55>EMA89) returns real rows",
+    "steps": [
+      "click Stacked EMA Ribbon",
+      "assert count>0",
+      "assert EMA8 column present"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "analytics",
+    "description": "Timeframe toggles add suffixed technical columns side-by-side (RSI, RSI|1W, RSI|1M)",
+    "steps": [
+      "add RSI col",
+      "enable 1W and 1M",
+      "assert RSI|1W and RSI|1M columns with real values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Timeframe gate excludes fundamentals and toggling off removes only that variant",
+    "steps": [
+      "enable 1W",
+      "assert market_cap_basic not suffixed",
+      "disable 1W",
+      "assert |1W removed |1M kept"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "frontend",
+    "description": "Drag-and-drop column reorder on headers and column-picker chips, click still sorts",
+    "steps": [
+      "assert th draggable",
+      "reorder writes store.columns",
+      "assert plain header click still sorts"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "frontend",
+    "description": "Heatmap gradient visibly tints every cell across the range (mid-range alpha fix)",
+    "steps": [
+      "enable heatmap on a column",
+      "assert all cells alpha>=0.15",
+      "assert pink-to-green ramp"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "analytics",
+    "description": "Momentum signal group: MACD/Stoch/StochRSI/RSI/AO/CCI crosses return rows with indicator columns",
+    "steps": [
+      "apply MACD Bull Cross",
+      "assert count>0",
+      "assert MACD.hist column"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "analytics",
+    "description": "Trend signal group: VWAP reclaim, EMA8/21 cross, ADX trend, Parabolic SAR, Williams R, TV Strong Buy",
+    "steps": [
+      "apply trend presets",
+      "assert rows + indicator cols"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "analytics",
+    "description": "Multi-timeframe alignment presets (Triple Screen, daily+weekly MACD) display suffixed columns side by side",
+    "steps": [
+      "apply MACD Daily and Weekly Bull",
+      "assert MACD.macd|1W column with real value"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "frontend",
+    "description": "Left rail and each panel scroll so all presets and sections are reachable (overflow fix)",
+    "steps": [
+      "load app",
+      "assert preset body overflow-y auto",
+      "scroll to last preset",
+      "assert reachable"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "frontend",
+    "description": "Tabbed left rail: Presets/Filters/Columns/Factor/Saved as tabs, one tool at a time full height, no scroll-past, active tab persisted",
+    "steps": [
+      "click header",
+      "assert body hidden",
+      "reload",
+      "assert state restored"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "frontend",
+    "description": "Hideable rail: hide button, backslash key, and edge reveal strip toggle the rail for full-table mode, state persisted",
+    "steps": [
+      "drag handle",
+      "assert --rail-w changes",
+      "assert persisted"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Column picker exposes the full queryable TradingView field universe (1000+ fields, probed live), searchable; obscure fields return real data",
+    "steps": [
+      "search obscure field",
+      "add it",
+      "assert real value in table"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "frontend",
+    "description": "Discoverable Columns button in the table toolbar jumps the rail to the Columns tab and focuses search",
+    "steps": [
+      "click Columns button",
+      "assert Columns tab active"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "frontend",
+    "description": "Column catalog caps render at 200 with a count note so 1000+ fields stay snappy",
+    "steps": [
+      "broad search",
+      "assert <=200 rendered",
+      "assert more note"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "style",
+    "description": "Frontend-design pass: Chakra Petch UI type + JetBrains Mono data, layered synthwave atmosphere (horizon glow, perspective grid, scanlines, grain), neon horizon lines, custom neon scrollbars",
+    "steps": [
+      "load app",
+      "assert Chakra Petch on UI",
+      "assert atmosphere layers present",
+      "assert horizon line"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "style",
+    "description": "Orchestrated power-on boot sequence: scanline sweep, staggered chrome rise-in, row cascade, brand neon flicker; respects prefers-reduced-motion",
+    "steps": [
+      "reload",
+      "assert boot animations fire",
+      "assert teardown after sequence"
+    ],
+    "passes": true
+  }
+]
